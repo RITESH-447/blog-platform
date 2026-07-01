@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blog Platform</title>
+
+<style>
+body{
+font-family:Arial;
+background:#121212;
+color:white;
+max-width:1000px;
+margin:auto;
+padding:20px;
+}
+
+input,textarea,button{
+padding:10px;
+margin:5px;
+}
+
+.post{
+background:#1f1f1f;
+padding:15px;
+margin:15px 0;
+border-radius:10px;
+}
+
+.comment{
+margin-left:20px;
+padding:5px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Blog Platform</h1>
+
+<div id="auth">
+<input id="username" placeholder="Username">
+<button onclick="registerUser()">Register</button>
+<button onclick="loginUser()">Login</button>
+</div>
+
+<hr>
+
+<div id="app" style="display:none">
+
+<input id="title" placeholder="Post Title">
+
+<br>
+
+<textarea
+id="content"
+placeholder="Write your post"
+rows="5"
+cols="60">
+</textarea>
+
+<br>
+
+<button onclick="createPost()">
+Create Post
+</button>
+
+<div id="posts"></div>
+
+</div>
+
+<script>
+
+let currentUser=
+localStorage.getItem("currentUser") || "";
+
+let users=
+JSON.parse(localStorage.getItem("users")||"[]");
+
+let posts=
+JSON.parse(localStorage.getItem("posts")||"[]");
+
+function savePosts(){
+localStorage.setItem(
+"posts",
+JSON.stringify(posts)
+);
+}
+
+function registerUser(){
+
+const name=
+document.getElementById("username").value;
+
+if(!name)return;
+
+if(!users.includes(name)){
+users.push(name);
+localStorage.setItem(
+"users",
+JSON.stringify(users)
+);
+alert("Registered");
+}
+
+}
+
+function loginUser(){
+
+const name=
+document.getElementById("username").value;
+
+if(!users.includes(name)){
+alert("Register first");
+return;
+}
+
+currentUser=name;
+
+localStorage.setItem(
+"currentUser",
+name
+);
+
+document.getElementById("app").style.display="block";
+
+renderPosts();
+
+}
+
+function createPost(){
+
+const title=
+document.getElementById("title").value;
+
+const content=
+document.getElementById("content").value;
+
+if(!title || !content)return;
+
+posts.push({
+title,
+content,
+author:currentUser,
+comments:[]
+});
+
+savePosts();
+
+renderPosts();
+
+}
+
+function deletePost(index){
+
+posts.splice(index,1);
+
+savePosts();
+
+renderPosts();
+
+}
+
+function editPost(index){
+
+let newTitle=
+prompt(
+"Edit title",
+posts[index].title
+);
+
+let newContent=
+prompt(
+"Edit content",
+posts[index].content
+);
+
+if(newTitle)
+posts[index].title=newTitle;
+
+if(newContent)
+posts[index].content=newContent;
+
+savePosts();
+
+renderPosts();
+
+}
+
+function addComment(index){
+
+let comment=
+prompt("Comment");
+
+if(!comment)return;
+
+posts[index]
+.comments
+.push(comment);
+
+savePosts();
+
+renderPosts();
+
+}
+
+function renderPosts(){
+
+let html="";
+
+posts.forEach((post,index)=>{
+
+html+=`
+<div class="post">
+
+<h2>${post.title}</h2>
+
+<p>${post.content}</p>
+
+<small>
+By ${post.author}
+</small>
+
+<br><br>
+
+<button onclick="editPost(${index})">
+Edit
+</button>
+
+<button onclick="deletePost(${index})">
+Delete
+</button>
+
+<button onclick="addComment(${index})">
+Comment
+</button>
+
+<h4>Comments</h4>
+
+${post.comments.map(
+c=>`<div class="comment">${c}</div>`
+).join("")}
+
+</div>
+`;
+
+});
+
+document.getElementById("posts").innerHTML=html;
+
+}
+
+if(currentUser){
+
+document.getElementById("app").style.display="block";
+
+renderPosts();
+
+}
+
+</script>
+
+</body>
+</html>
